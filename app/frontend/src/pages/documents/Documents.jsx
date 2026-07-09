@@ -42,35 +42,7 @@ export default function Documents() {
   };
 
   useEffect(() => {
-    let isActive = true;
-
-    const loadInitialData = async () => {
-      try {
-        const [documentsData, statsData] = await Promise.all([
-          getDocuments(),
-          getDocumentStats(),
-        ]);
-
-        if (!isActive) return;
-
-        setDocuments(documentsData.documents || []);
-        setStats(statsData);
-      } catch {
-        if (isActive) {
-          setError("Impossible de charger les documents depuis le backend.");
-        }
-      } finally {
-        if (isActive) {
-          setIsLoading(false);
-        }
-      }
-    };
-
-    loadInitialData();
-
-    return () => {
-      isActive = false;
-    };
+    loadData();
   }, []);
 
   const handleUpload = async (event) => {

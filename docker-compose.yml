@@ -11,6 +11,22 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    # ERR-05 : healthcheck pour éviter la race condition avec le backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  ollama:
+    # QUAL-04 : Ollama est requis par le backend (embeddings + LLM)
+    image: ollama/ollama:latest
+    container_name: digiplus-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
 
   backend:
     build:
@@ -19,9 +35,16 @@ services:
     container_name: digiplus-backend
     restart: unless-stopped
     depends_on:
-      - postgres
+      # ERR-05 : attendre que Postgres soit réellement prêt, pas juste démarré
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_started
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      # SEC-01 : SECRET_KEY lu depuis l'environnement (plus de valeur en dur dans le code)
+      SECRET_KEY: ${SECRET_KEY}
+      OLLAMA_HOST: http://ollama:11434
     ports:
       - "8000:8000"
     volumes:
@@ -40,7 +63,8 @@ services:
     depends_on:
       - backend
     environment:
-      VITE_API_URL: http://localhost:8000/api
+      # ERR-02 : VITE_BACKEND_URL pour le proxy Vite (utilisé dans vite.config.js côté serveur)
+      VITE_BACKEND_URL: http://backend:8000
     ports:
       - "5173:5173"
     volumes:
@@ -49,4 +73,5 @@ services:
 
 volumes:
   postgres_data:
+  ollama_data:
   frontend_node_modules:
