@@ -41,4 +41,4 @@ def poser_question(
     body: QueryRequest,
     current_user: User = Depends(get_current_user),
 ):
-    return retrieval_service.ask(body.question)
+    return retrieval_service.ask(body.question, current_user=current_user)

@@ -9,15 +9,17 @@ from app.api.config import ALLOWED_EXTENSIONS, RAW_DATA_DIR
 from app.api.rag.chroma_repository import ChromaRepository
 from app.api.rag.embeddings import embeddings
 from app.api.rag.splitter import splitter
+from app.api.services.document_access import save_document_access_level
 
 
 class DocumentIndexingService:
-    def index_pdf(self, fichier: UploadFile):
+    def index_pdf(self, fichier: UploadFile, access_level: str = "all"):
         repository = ChromaRepository()
         chemin = self.save_file(fichier)
+        save_document_access_level(chemin, access_level)
         pages = self.load_document(chemin)
         chunks = self.split_document(pages)
-        document_id = self.index_chunks(fichier.filename, chunks)
+        document_id = self.index_chunks(fichier.filename, chunks, access_level=access_level)
 
         return {
             "statut": "indexe",
@@ -52,7 +54,7 @@ class DocumentIndexingService:
     def split_document(self, pages):
         return splitter.split_documents(pages)
 
-    def index_chunks(self, filename: str, chunks):
+    def index_chunks(self, filename: str, chunks, access_level: str = "all"):
         document_id = str(uuid.uuid4())
         repository = ChromaRepository()
 
@@ -68,6 +70,7 @@ class DocumentIndexingService:
                         "source": filename,
                         "page": chunk.metadata.get("page", 0),
                         "chunk": index,
+                        "access_level": access_level,
                     }
                 ],
             )

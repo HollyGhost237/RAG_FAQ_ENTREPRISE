@@ -53,7 +53,7 @@ export default function Chat() {
 
   return (
     <DashboardLayout>
-      <div className="flex h-[calc(100vh-10rem)] flex-col rounded-lg border border-slate-200 bg-white">
+      <div className="flex h-[calc(100vh-12rem)] flex-col rounded-lg border border-slate-200 bg-white sm:h-[calc(100vh-10rem)]">
         <div className="border-b border-slate-200 px-5 py-4">
           <div className="flex items-center justify-between gap-4">
             <div>
@@ -136,7 +136,7 @@ export default function Chat() {
         </div>
 
         <form onSubmit={handleSubmit} className="border-t border-slate-200 p-4">
-          <div className="flex gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row">
             <input
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
@@ -146,7 +146,7 @@ export default function Chat() {
             <button
               type="submit"
               disabled={isLoading || !question.trim()}
-              className="flex items-center gap-2 rounded-md bg-blue-600 px-5 py-3 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
+              className="flex items-center justify-center gap-2 rounded-md bg-blue-600 px-5 py-3 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
             >
               <Send size={18} />
               Envoyer

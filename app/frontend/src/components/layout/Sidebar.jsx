@@ -50,7 +50,7 @@ export default function Sidebar() {
   const visibleMenus = menus.filter((menu) => menu.roles.includes(user?.role));
 
   return (
-    <aside className="flex h-screen w-64 flex-col border-r border-slate-200 bg-white">
+    <aside className="w-full border-b border-slate-200 bg-white lg:h-screen lg:w-64 lg:flex lg:flex-col lg:border-b-0 lg:border-r">
       <div className="flex h-20 items-center border-b px-6">
         <div>
           <h1 className="text-2xl font-bold text-blue-600">DigiPlus AI</h1>
@@ -58,7 +58,7 @@ export default function Sidebar() {
         </div>
       </div>
 
-      <nav className="flex-1 space-y-2 px-4 py-6">
+      <nav className="flex flex-wrap gap-2 px-4 py-4 lg:flex-1 lg:flex-col lg:space-y-2 lg:px-4 lg:py-6">
         {visibleMenus.map((menu) => {
           const Icon = menu.icon;
 
@@ -67,7 +67,7 @@ export default function Sidebar() {
               key={menu.path}
               to={menu.path}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-md px-4 py-3 transition ${
+                `flex items-center justify-center gap-3 rounded-md px-3 py-3 transition sm:px-4 lg:justify-start ${
                   isActive
                     ? "bg-blue-600 text-white shadow-sm"
                     : "text-slate-700 hover:bg-slate-100"
@@ -81,7 +81,7 @@ export default function Sidebar() {
         })}
       </nav>
 
-      <div className="border-t p-4">
+      <div className="border-t p-4 lg:mt-auto">
         <button
           onClick={logout}
           className="flex w-full items-center justify-center gap-2 rounded-md bg-red-50 py-3 text-red-600 transition hover:bg-red-100"

@@ -1,13 +1,15 @@
 from fastapi import HTTPException
 
 from app.api.config import TOP_K
+from app.api.models.user import User
 from app.api.rag.chroma_repository import ChromaRepository
 from app.api.rag.embeddings import embeddings
 from app.api.rag.llm import llm
+from app.api.services.document_access import get_allowed_levels_for_role
 
 
 class RetrievalService:
-    def ask(self, question: str):
+    def ask(self, question: str, current_user: User | None = None):
         question = question.strip()
 
         if not question:
@@ -19,6 +21,8 @@ class RetrievalService:
         vecteur = embeddings.embed_query(question)
         repository = ChromaRepository()
         resultats = repository.search(vecteur, TOP_K)
+
+        allowed_levels = get_allowed_levels_for_role(current_user.role.name if current_user else None)
 
         documents = resultats.get("documents", [[]])[0]
         metadatas = resultats.get("metadatas", [[]])[0]
@@ -34,11 +38,15 @@ class RetrievalService:
         sources = []
 
         for doc, meta in zip(documents, metadatas):
+            access_level = meta.get("access_level", "all")
+            if access_level not in allowed_levels:
+                continue
+
             source = meta.get("source", "document")
             page = meta.get("page", "?")
 
             contexte += f"\n--- {source} page {page} ---\n{doc}\n"
-            sources.append({"source": source, "page": page})
+            sources.append({"source": source, "page": page, "access_level": access_level})
 
         prompt = f"""
 Tu es un assistant interne de DigiPlus Consulting.

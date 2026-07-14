@@ -35,24 +35,37 @@ services:
     container_name: digiplus-backend
     restart: unless-stopped
     depends_on:
-      # ERR-05 : attendre que Postgres soit réellement prêt, pas juste démarré
       postgres:
         condition: service_healthy
       ollama:
         condition: service_started
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      # SEC-01 : SECRET_KEY lu depuis l'environnement (plus de valeur en dur dans le code)
       SECRET_KEY: ${SECRET_KEY}
       OLLAMA_HOST: http://ollama:11434
     ports:
       - "8000:8000"
     volumes:
-      - ./data:/app/data
+      - .:/app
     command: >
-      sh -c "alembic upgrade head &&
-             python -m app.api.scripts.seed &&
-             uvicorn app.api.main:app --host 0.0.0.0 --port 8000"
+      sh -c "python - <<'PY'
+import os, time, socket
+host='postgres'
+port=5432
+for _ in range(30):
+    with socket.socket() as s:
+        s.settimeout(1)
+        try:
+            s.connect((host, port))
+            break
+        except OSError:
+            time.sleep(2)
+else:
+    raise SystemExit('Postgres not ready')
+PY
+alembic upgrade head &&
+python -m app.api.scripts.seed &&
+uvicorn app.api.main:app --host 0.0.0.0 --port 8000 --reload"
 
   frontend:
     build:

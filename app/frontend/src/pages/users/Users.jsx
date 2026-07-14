@@ -128,7 +128,7 @@ export default function Users() {
 
         <form
           onSubmit={handleCreate}
-          className="grid grid-cols-1 gap-4 rounded-lg border border-slate-200 bg-white p-5 xl:grid-cols-6"
+          className="grid grid-cols-1 gap-4 rounded-lg border border-slate-200 bg-white p-5 md:grid-cols-2 xl:grid-cols-6"
         >
           <input
             required

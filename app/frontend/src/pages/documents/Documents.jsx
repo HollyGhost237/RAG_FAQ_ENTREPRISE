@@ -17,6 +17,7 @@ export default function Documents() {
   const [documents, setDocuments] = useState([]);
   const [stats, setStats] = useState({ documents: 0, chunks: 0 });
   const [selectedFile, setSelectedFile] = useState(null);
+  const [accessLevel, setAccessLevel] = useState("all");
   const [isLoading, setIsLoading] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
   const [message, setMessage] = useState("");
@@ -58,7 +59,7 @@ export default function Documents() {
     setMessage("");
 
     try {
-      const result = await uploadDocument(selectedFile);
+      const result = await uploadDocument(selectedFile, accessLevel);
       setMessage(
         `${result.fichier} indexe avec ${result.chunks} chunks. Base totale: ${result.total_base} chunks.`
       );
@@ -75,7 +76,7 @@ export default function Documents() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="rounded-lg border border-slate-200 bg-white p-5">
             <p className="text-sm text-slate-500">Documents PDF</p>
             <div className="mt-3 flex items-center justify-between">
@@ -105,6 +106,18 @@ export default function Documents() {
               onChange={(event) => setSelectedFile(event.target.files?.[0] || null)}
               className="mt-3 block w-full text-sm text-slate-600 file:mr-4 file:rounded-md file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-blue-700"
             />
+            <label className="mt-3 block text-sm font-medium text-slate-700">
+              Niveau d’accès
+            </label>
+            <select
+              value={accessLevel}
+              onChange={(event) => setAccessLevel(event.target.value)}
+              className="mt-2 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-700"
+            >
+              <option value="all">Tous les collaborateurs</option>
+              <option value="collaborateur">Collaborateurs uniquement</option>
+              <option value="directeur">Directeurs et administrateurs</option>
+            </select>
             <button
               type="submit"
               disabled={isUploading}
@@ -154,6 +167,9 @@ export default function Documents() {
                     <div>
                       <p className="font-medium text-slate-900">{document.filename}</p>
                       <p className="text-sm text-slate-500">{formatSize(document.size)}</p>
+                      <p className="text-xs uppercase tracking-wide text-slate-400">
+                        Niveau: {document.access_level || "all"}
+                      </p>
                     </div>
                   </div>
                 </div>

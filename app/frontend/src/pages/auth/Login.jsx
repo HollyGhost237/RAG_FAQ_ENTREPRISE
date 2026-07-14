@@ -14,10 +14,21 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const MAX_PASSWORD_BYTES = 72;
+
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setIsLoading(true);
     setError("");
+
+    const passwordBytesLength = new TextEncoder().encode(password).length;
+    if (passwordBytesLength > MAX_PASSWORD_BYTES) {
+      setError(
+        `Le mot de passe est trop long. Il ne doit pas dépasser ${MAX_PASSWORD_BYTES} octets.`
+      );
+      return;
+    }
+
+    setIsLoading(true);
 
     try {
       const data = await login({ email, password });
